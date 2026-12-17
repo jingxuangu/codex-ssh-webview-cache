@@ -1,20 +1,29 @@
-# Codex SSH Webview Cache
+# Fix Codex `renderer_ready_timeout` in VS Code Remote-SSH with Local Webview Caching
 
-Load the Codex sidebar’s static files from your Mac while the extension, app server and commands keep running on the Linux host over VS Code Remote‑SSH.
+If the OpenAI Codex sidebar works locally but gets stuck loading over VS Code Remote-SSH, the remote app server may already be running. This workaround loads matching JavaScript and CSS from your Mac while Codex continues to run commands on the Linux host.
 
-On one high-latency connection, the Codex backend started successfully but the sidebar missed its 30-second deadline. Even **180 seconds** was too short. With a verified local copy of the same webview files and the longer deadline, the sidebar opened and a read-only command ran on the remote host. [See the measurements and limitations](CASE-STUDY.md).
+**Codex sidebar error**
+
+```text
+Codex could not start
+The extension could not start its user interface.
+```
+
+**View → Output → Codex** · Relevant log fields
+
+```text
+Webview renderer did not become ready
+reason=renderer_ready_timeout
+receivedWebviewMessage=false
+```
 
 > **Experimental, unofficial, and limited to `openai.chatgpt 26.1212.42035`.** This tool modifies one installed extension file on the remote host. Try the current official extension first. If your build differs, leave it intact. No VSIX, extension bundle or webview assets are distributed here.
 
-## Is this your failure?
+## Why does Codex work locally but fail over Remote-SSH?
 
-Look in **View → Output → Codex** on the Remote‑SSH window. The case investigated here had all three signals.
+On our high-latency VPN, the Codex log showed `Initialize received`, but the webview sent no message before the startup deadline. Increasing the timeout alone didn't help. With a verified local cache and the longer deadline, the sidebar opened and a read-only command ran on Linux. [See the measurements and limitations](CASE-STUDY.md).
 
-- The local Codex sidebar worked and the remote app server completed initialization.
-- The remote window logged `renderer_ready_timeout` with `receivedWebviewMessage=false`.
-- The sidebar failed before the renderer sent its first message.
-
-These symptoms have multiple possible causes. This workaround targets slow delivery of static assets. SSH connection failures, authentication problems and errors after the renderer starts require separate diagnosis.
+This workaround targets slow delivery of webview assets. SSH connection failures, authentication problems and errors after the renderer starts require separate diagnosis.
 
 ## Check compatibility
 
