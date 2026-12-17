@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.ruff_cache/
+.pytest_cache/
+# Never commit installed extensions, backups or diagnostic output.
+*.vsix
+*.log
+*.orig
+extension.js
+webview/
